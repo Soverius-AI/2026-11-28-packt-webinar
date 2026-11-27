@@ -110,6 +110,36 @@ export function connectFacilityAgent(): void {
     }),
   }));
   registerFrontendTool({
+    name: 'get_cooling_triage',
+    description: 'Read the most recent cooling tunnel and adjacent packaging hall readings for an A2UI triage view.',
+    parameters: listRoomsToolSchema,
+    agentId: 'default',
+    followUp: true,
+    handler: async () => {
+      const metricIds = new Set([
+        'cooling-air-temperature',
+        'cooling-relative-humidity',
+        'cooling-product-surface-temperature',
+        'cooling-supply-air-temperature',
+        'packaging-air-temperature',
+      ]);
+      const readings = store.rooms().flatMap((room) =>
+        room.metrics.filter((metric) => metricIds.has(metric.id)).map((metric) => ({
+          id: metric.id,
+          room: room.name,
+          name: metric.name,
+          value: metric.currentNumericValue,
+          unit: metric.unit,
+          target: metric.target,
+          condition: metric.condition,
+          observedAt: metric.updatedAt,
+          activeAlarm: metric.activeAlarm?.state ?? null,
+        })),
+      );
+      return { readings };
+    },
+  });
+  registerFrontendTool({
     name: 'list_rooms',
     description:
       'List the rooms currently supported by the facility application. Use this tool when the user asks which rooms exist or before selecting a room filter.',

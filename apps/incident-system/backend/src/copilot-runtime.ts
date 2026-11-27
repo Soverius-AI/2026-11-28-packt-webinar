@@ -118,6 +118,7 @@ export const createWorkshopCopilotRuntime = (
   });
   const remoteAgent = mastraClient.getAgent("default");
   const runtime = new CopilotRuntime({
+    a2ui: { injectA2UITool: true },
     agents: {
       // The bridge and runtime share AG-UI 1.0.2 at runtime, but pnpm's
       // peer-isolated declarations give AbstractAgent's private fields

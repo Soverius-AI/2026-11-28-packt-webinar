@@ -28,3 +28,7 @@ Open the factory assistant. Ask “In one sentence, what does a cooling tunnel d
 Ask “Search the facility metric catalogue for cooling temperature.” The registered frontend tool searches the catalogue already loaded in Angular and returns matching metric labels.
 
 Ask “Propose raising an alarm for the Packaging hall air temperature so the operator can investigate.” Reject the first proposal. To show the decision that executes the action, ask again and select **Approve and raise alarm** in the demo. Leave the cooling tunnel warning available for the next chapter.
+
+## A2UI — cooling tunnel triage
+
+Open the incident assistant and enter “The cooling tunnel is running warm. Give me a triage view.” The agent reads the facility snapshot and arranges catalogue components in chat. Then ask “Put product surface temperature first and keep the other readings.” The operator can distinguish a sensor warning from an active alarm and see suggested checks below the readings.
