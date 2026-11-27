@@ -119,6 +119,7 @@ export const createWorkshopCopilotRuntime = (
   const remoteAgent = mastraClient.getAgent("default");
   const runtime = new CopilotRuntime({
     a2ui: { injectA2UITool: true },
+    openGenerativeUI: true,
     mcpApps: {
       servers: [
         {

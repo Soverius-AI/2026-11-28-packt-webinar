@@ -48,3 +48,9 @@ The [Audit Trail application](apps/audit-trail/) owns the report form, MCP tools
 With `pnpm dev` running, start Audit Trail from the repository root with `pnpm dev:audit` in a second terminal. This builds the Audit Trail package and its shared contracts, then starts the service on port 3108. Docker Compose starts it from `apps/audit-trail/Dockerfile`.
 
 Ask “Open an audit report for the cooling tunnel incident.” The tool fetches a facility snapshot and prefills the incident reference, timestamps and sensor readings. Enter the intervention time and what you did, optionally add what you observed, then select **Submit audit report**.
+
+## Open-Ended Generative UI — incident replay
+
+After filing an external audit report, ask “Replay the cooling tunnel incident. Draw the cooling tunnel and packaging hall side by side, and let me scrub from the first warning to my intervention.” Drag the playhead across the warning and jump to the recorded operator action. Then ask “Zoom to five minutes either side of the intervention and highlight product surface temperature.”
+
+CopilotKit renders the agent-generated UI in its sandbox. The sandbox's read-only function provides the historian readings and the audit event. It can also replay telemetry when no report has been filed.

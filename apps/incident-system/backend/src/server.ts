@@ -1,3 +1,4 @@
+import { getCoolingReplay } from "./cooling-replay.js";
 import {
   createServer,
   type IncomingMessage,
@@ -88,6 +89,11 @@ export const createFacilityServer = (
 
       if (method === "GET" && url.pathname === "/api/health") {
         sendJson(response, 200, { status: "ok", database: "sqlite" });
+        return;
+      }
+
+      if (method === "GET" && url.pathname === "/api/incident-replay") {
+        sendJson(response, 200, await getCoolingReplay(repository));
         return;
       }
 

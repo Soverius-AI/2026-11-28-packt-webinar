@@ -11,6 +11,8 @@ import { InvestigationProgressCard } from './domains/facility/feat-dashboard/age
 
 import { MetricReading, metricReadingDefinitions } from './domains/facility/feat-dashboard/metric-reading';
 
+import { coolingReplayDesignSkill, readCoolingReplay } from './cooling-replay';
+
 import { routes } from './app.routes';
 
 const facilityCatalog = createAngularCatalog(
@@ -27,6 +29,10 @@ export const appConfig: ApplicationConfig = {
     provideCopilotKit({
       runtimeUrl: '/api/copilotkit',
       a2ui: { catalog: facilityCatalog, includeSchema: true },
+      openGenerativeUI: {
+        designSkill: coolingReplayDesignSkill,
+        sandboxFunctions: [readCoolingReplay],
+      },
       renderActivityMessages: [
         {
           activityType: investigationActivityType,
