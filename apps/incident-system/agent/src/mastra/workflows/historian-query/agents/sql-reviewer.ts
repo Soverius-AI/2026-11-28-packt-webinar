@@ -1,4 +1,4 @@
-import { createOpenAI } from "@ai-sdk/openai";
+import { getOpenRouterModel } from "../../../openrouter";
 import { Agent } from "@mastra/core/agent";
 import { type SqlReview } from "@packt-workshop/contracts";
 import { z } from "zod";
@@ -12,14 +12,10 @@ const reviewSchema = z.object({
 }).strict();
 
 export function createSqlReviewFunction(apiKey: string, model: string): SqlReviewFunction {
-  const provider = createOpenAI({
-    apiKey,
-    baseURL: process.env["LLM_BASE_URL"],
-  });
   const reviewer = new Agent({
     id: "sql-reviewer",
     name: "Historian SQL Reviewer",
-    model: provider.chat(model),
+    model: getOpenRouterModel(apiKey, model),
     instructions: `Review the SQL proposal against the operator's question. Do not generate or execute SQL.
 Require a single read-only SELECT or WITH query against historian_readings only.
 Check that it answers the question without inventing unavailable data. The view has no email addresses.

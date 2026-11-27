@@ -1,4 +1,3 @@
-/models
 **/node_modules/
 **/dist/
 **/.angular/
@@ -8,13 +7,8 @@
 !**/.env.example
 .DS_Store
 *.log
-*.gguf
 coverage/
 .pnpm-store/
 .venv/
-apps/explorer/public/bundle.js
 apps/incident-system/backend/**/data/
 apps/incident-system/agent/**/data/
-workshop/output/
-workshop/downloads/
-workshop/qa/

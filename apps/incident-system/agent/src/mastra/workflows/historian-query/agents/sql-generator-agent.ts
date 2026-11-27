@@ -1,4 +1,4 @@
-import { createOpenAI } from "@ai-sdk/openai";
+import { getOpenRouterModel } from "../../../openrouter";
 import { Agent } from "@mastra/core/agent";
 import { z } from "zod";
 
@@ -29,10 +29,6 @@ export type SqlGenerationFunction = (
 ) => Promise<SqlGeneration>;
 
 export const createSqlGeneratorAgent = (apiKey: string, model: string) => {
-  const provider = createOpenAI({
-    apiKey,
-    baseURL: process.env["LLM_BASE_URL"],
-  });
 
   return new Agent({
     id: "sql-generator",
@@ -40,7 +36,7 @@ export const createSqlGeneratorAgent = (apiKey: string, model: string) => {
     description:
       "Turns one facility historian question into a structured read-only SQLite query proposal.",
     instructions: SQL_GENERATOR_INSTRUCTIONS,
-    model: provider.chat(model),
+    model: getOpenRouterModel(apiKey, model),
   });
 };
 

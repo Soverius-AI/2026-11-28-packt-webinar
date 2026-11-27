@@ -1,4 +1,4 @@
-import { createOpenAI } from "@ai-sdk/openai";
+import { getOpenRouterModel } from "../../openrouter";
 import { ToolCallFilter } from "@mastra/core/processors";
 import { Agent } from "@mastra/core/agent";
 import { createHistorianQueryWorkflow } from "../../workflows/historian-query/workflow";
@@ -33,10 +33,6 @@ export const createMainAgent = (
   model: string,
   historianQueryWorkflow: ReturnType<typeof createHistorianQueryWorkflow>,
 ) => {
-  const provider = createOpenAI({
-    apiKey,
-    baseURL: process.env["LLM_BASE_URL"],
-  });
 
   const query_historian = createQueryHistorianTool(historianQueryWorkflow);
 
@@ -46,7 +42,7 @@ export const createMainAgent = (
     description:
       "A facility assistant with bounded frontend controls, one reviewed read-only historian workflow, and approval-gated alarm proposals.",
     instructions: CHAT_SYSTEM_PROMPT,
-    model: provider.chat(model),
+    model: getOpenRouterModel(apiKey, model),
     inputProcessors: [new ToolCallFilter({ exclude: ["query_historian"] })],
     tools: { query_historian },
   });

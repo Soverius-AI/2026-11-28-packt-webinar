@@ -60,86 +60,11 @@ export const createFacilityServer = (
   investigate: InvestigateHistorian,
   historian?: HistorianQueryExecutor,
   copilotRuntime?: NodeCopilotListener,
-  chat?: (snapshot: unknown, question: string) => Promise<string | null>,
-  ragChat?: (snapshot: unknown, question: string) => Promise<string | null>,
 ) =>
   createServer(async (request, response) => {
     try {
       const method = request.method ?? "GET";
       const url = new URL(request.url ?? "/", "http://localhost");
-
-      if (
-        method === "POST" &&
-        ["/api/chat", "/api/rag-chat"].includes(url.pathname)
-      ) {
-        const isRag = url.pathname === "/api/rag-chat";
-        const selectedChat = isRag ? ragChat : chat;
-        const input = (await readBody(request)) as {
-          metricId?: unknown;
-          question?: unknown;
-        } | null;
-        if (
-          !input ||
-          typeof input.metricId !== "string" ||
-          typeof input.question !== "string" ||
-          !input.question.trim() ||
-          input.question.length > 2000
-        ) {
-          sendJson(response, 400, {
-            error: "Provide a metricId and a question (1–2000 characters).",
-          });
-          return;
-        }
-        const dashboard = repository.getDashboard();
-        const room = dashboard.rooms.find((room) =>
-          room.metrics.some((metric) => metric.id === input.metricId),
-        );
-        const metric = room?.metrics.find(
-          (metric) => metric.id === input.metricId,
-        );
-        if (!room || !metric) {
-          sendJson(response, 404, { error: "Unknown metric." });
-          return;
-        }
-        if (!selectedChat) {
-          sendJson(response, 503, {
-            error: isRag
-              ? "RAG chat is unavailable."
-              : "Local chat is unavailable.",
-          });
-          return;
-        }
-        const snapshot = {
-          room: room.name,
-          metric: metric.name,
-          value: metric.currentNumericValue ?? metric.currentTextValue,
-          unit: metric.unit,
-          target: metric.target,
-          condition: metric.condition,
-          observedAt: metric.updatedAt,
-          source: "Fictional workshop telemetry from SQLite",
-        };
-        try {
-          const reply = await selectedChat(snapshot, input.question);
-          sendJson(response, 200, {
-            ...(typeof reply === "object" && reply !== null
-              ? reply
-              : { answer: reply }),
-            snapshot,
-          });
-        } catch (error) {
-          console.error(
-            "Incident chat failed:",
-            error instanceof Error ? error.message : "Unknown error",
-          );
-          sendJson(response, 503, {
-            error: isRag
-              ? "RAG chat could not complete the request. Check chat-rag.mts, the MCP connection, OpenRouter embeddings and the imported corpus."
-              : "The assistant could not complete the request. Check the Unit 1 chat.mts file and model connection.",
-          });
-        }
-        return;
-      }
 
       if (copilotRuntime && url.pathname.startsWith("/api/copilotkit")) {
         await copilotRuntime(request, response);

@@ -6,6 +6,8 @@ import { dirname, resolve } from "node:path";
 import { createMainAgent } from "./agents/main/agent";
 import { createHistorianQueryWorkflow } from "./workflows/historian-query/workflow";
 
+import { DEFAULT_OPENROUTER_MODEL } from "./openrouter";
+
 const packageRoot = process.cwd();
 const environmentPath = resolve(packageRoot, "../../../.env");
 if (existsSync(environmentPath)) process.loadEnvFile(environmentPath);
@@ -16,9 +18,8 @@ const storagePath = resolve(
 );
 mkdirSync(dirname(storagePath), { recursive: true });
 
-const apiKey = process.env["LLM_API_KEY"]!;
-
-const model = process.env["LLM_MODEL"]!;
+const apiKey = process.env["OPENROUTER_API_KEY"] ?? "";
+const model = process.env["OPENROUTER_MODEL"] || DEFAULT_OPENROUTER_MODEL;
 const facilityBaseUrl =
   process.env["FACILITY_BASE_URL"] || "http://127.0.0.1:3101";
 

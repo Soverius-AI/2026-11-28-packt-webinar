@@ -32,7 +32,7 @@ body {
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-app-chat [data-copilotkit] {
+app-agent-chat [data-copilotkit] {
   --copilot-kit-primary-color: var(--so-brand);
   --copilot-kit-contrast-color: var(--so-on-brand);
   --copilot-kit-background-color: var(--so-surface);
