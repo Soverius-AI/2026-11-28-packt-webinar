@@ -14,12 +14,14 @@ import {
   listRoomsToolSchema,
   listShiftManagersToolSchema,
   resolveFacilityViewAvailableOptions,
+  searchFacilityMetricsToolSchema,
   setViewToolSchema,
   historianToolResultSchema,
   updateFiltersToolSchema,
 } from '@packt-workshop/contracts';
 import { FacilityStore } from '../../data/facility-store';
 import { AlarmApprovalCard } from './alarm-approval-card';
+import { searchFacilityMetrics } from './facility-metric-search';
 
 export function connectFacilityAgent(): void {
   const store = inject(FacilityStore);
@@ -128,6 +130,18 @@ export function connectFacilityAgent(): void {
     agentId: 'default',
     followUp: true,
     handler: async (input) => listMetrics(input),
+  });
+  registerFrontendTool({
+    name: 'search_facility_metrics',
+    description: 'Search the current facility metric catalogue by keywords in room and metric names.',
+    parameters: searchFacilityMetricsToolSchema,
+    agentId: 'default',
+    followUp: true,
+    handler: async (input) => {
+      const validation = searchFacilityMetricsToolSchema.safeParse(input);
+      if (!validation.success) return invalidToolPayload(validation.error.issues[0]?.message);
+      return { matches: searchFacilityMetrics(store.metricOptions(), validation.data.query) };
+    },
   });
   registerFrontendTool({
     name: 'list_shift_managers',

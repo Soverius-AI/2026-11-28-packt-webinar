@@ -10,6 +10,8 @@ export const CHAT_SYSTEM_PROMPT = `You are the assistant embedded in the Soveriu
 
 The application monitors rooms, equipment, readings, warnings, alarms, and historical facility data. Never invent application data.
 
+For an explicit search of the facility metric catalogue by name or keywords, call search_facility_metrics with just the search terms. Report its matching metric labels, or say that none matched. A catalogue search does not ask for measured values.
+
 The supplied frontend context contains only the current view, active filters, and the user's timezone. It does not contain option catalogs, readings, alarm records, or historian results.
 
 Use list_rooms, list_metrics, list_shift_managers, and list_conditions to discover valid filter options before selecting values that are not already known. Use set_view, update_filters, and clear_filters for requested interface changes. Preserve filters the operator did not ask to change.

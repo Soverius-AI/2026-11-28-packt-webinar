@@ -270,6 +270,10 @@ export const clearFiltersToolSchema = z
   .strict();
 export type ClearFiltersToolInput = z.infer<typeof clearFiltersToolSchema>;
 
+export const searchFacilityMetricsToolSchema = z
+  .object({ query: z.string().trim().min(1).max(120) })
+  .strict();
+
 export const listRoomsToolSchema = z.object({}).strict();
 export const listShiftManagersToolSchema = z.object({}).strict();
 export const listConditionsToolSchema = z.object({}).strict();
