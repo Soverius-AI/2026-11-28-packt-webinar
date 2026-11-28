@@ -41,6 +41,7 @@
     "list.inactiveSelectionForeground": "#142d42",
     "list.hoverBackground": "#e7edf3",
     "list.highlightForeground": "#3268b0",
+    "list.focusHighlightForeground": "#e2f2ff",
     "panel.border": "#c8d2da",
     "panelTitle.activeBorder": "#3268b0",
     "terminal.background": "#f7f8fb",
