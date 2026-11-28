@@ -19,7 +19,7 @@ pnpm dev
 docker compose up --build
 ```
 
-Open [Incident management](http://localhost:4300/) or [Mastra Studio](http://localhost:4211/).
+Open [Incident management](http://localhost:4300/) or [Mastra Studio](http://127.0.0.1:4211/).
 
 ## HUI — chat, frontend search and approval
 
