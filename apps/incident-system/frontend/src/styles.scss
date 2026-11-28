@@ -76,3 +76,21 @@ app-agent-chat copilot-chat-input {
     }
   }
 }
+
+// Keep the iJS chat layout inside the dashboard panel.
+app-agent-chat copilot-chat-view-scroll-view > div {
+  height: 100% !important;
+}
+
+app-agent-chat copilot-chat-view .copilotKitChat > copilot-slot {
+  display: block;
+  flex: 0 0 auto;
+}
+
+app-agent-chat copilot-chat-view-input-container > div {
+  position: static !important;
+}
+
+app-agent-chat copilot-chat-view-feather {
+  display: none;
+}
