@@ -11,14 +11,13 @@ allowBuilds:
   protobufjs: true
 
 minimumReleaseAgeExclude:
-  - "@copilotkit/runtime@1.69.2"
-  - "@copilotkit/shared@1.69.2"
-  - "@copilotkit/a2ui-renderer@1.69.2"
-  - "@copilotkit/core@1.69.2"
-  - "@copilotkit/react-core@1.69.2"
-  - "@copilotkit/runtime-client-gql@1.69.2"
-  - "@copilotkit/web-components@1.69.2"
-  - "@copilotkit/web-inspector@1.69.2"
+  - "@copilotkit/runtime@1.79.1"
+  - "@copilotkit/shared@1.79.1"
+  - "@copilotkit/core@1.79.1"
+  - "@copilotkit/react-core@1.79.1"
+  - "@copilotkit/runtime-client-gql@1.79.1"
+  - "@copilotkit/web-components@1.79.1"
+  - "@copilotkit/web-inspector@1.79.1"
   - "@mastra/core@1.62.0"
   - "@mastra/client-js@1.42.1"
   - "@mastra/deployer@1.62.0"
@@ -26,6 +25,7 @@ minimumReleaseAgeExclude:
   - "@mastra/observability@1.17.2"
   - "@mastra/server@1.62.0"
   - mastra@1.26.1
+  - '@ag-ui/mastra@2.1.0'
 
 onlyBuiltDependencies:
   - "@parcel/watcher"

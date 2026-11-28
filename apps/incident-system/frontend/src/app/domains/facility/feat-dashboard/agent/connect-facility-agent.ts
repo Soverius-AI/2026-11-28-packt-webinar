@@ -38,7 +38,11 @@ export function connectFacilityAgent(): void {
     for (const message of [...messages].reverse()) {
       if (message.role !== 'tool' || !queryIds.has(message.toolCallId)) continue;
       try {
-        const result = historianToolResultSchema.safeParse(JSON.parse(message.content));
+        const content =
+          typeof message.content === 'string'
+            ? message.content
+            : message.content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('');
+        const result = historianToolResultSchema.safeParse(JSON.parse(content));
         if (result.success && result.data.status === 'executed') {
           return { ...result.data, id: message.id };
         }

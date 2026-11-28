@@ -119,7 +119,7 @@ export const createWorkshopCopilotRuntime = (
   const remoteAgent = mastraClient.getAgent("default");
   const runtime = new CopilotRuntime({
     agents: {
-      // The bridge and runtime share AG-UI 0.0.57 at runtime, but pnpm's
+      // The bridge and runtime share AG-UI 1.0.2 at runtime, but pnpm's
       // peer-isolated declarations give AbstractAgent's private fields
       // separate TypeScript identities.
       default: new HistorianBridge({
