@@ -51,19 +51,28 @@ app-agent-chat [data-copilotkit] {
   --ring: var(--so-brand);
 }
 
-app-chat copilot-chat-view-scroll-view > div {
-  height: 100% !important;
-}
+// The Angular composer uses fixed utility colors for its panel and send button.
+app-agent-chat copilot-chat-input {
+  > div {
+    background-color: var(--so-surface-soft);
+    border-color: var(--so-border);
 
-app-chat copilot-chat-view .copilotKitChat > copilot-slot {
-  display: block;
-  flex: 0 0 auto;
-}
+    &:focus-within {
+      border-color: var(--so-brand);
+    }
+  }
 
-app-chat copilot-chat-view-input-container > div {
-  position: static !important;
-}
+  button[aria-label='Send message'] {
+    background-color: var(--so-brand);
+    color: var(--so-on-brand);
 
-app-chat copilot-chat-view-feather {
-  display: none;
+    &:hover {
+      background-color: var(--so-brand-hover);
+    }
+
+    &:disabled {
+      background-color: var(--so-surface-tint);
+      color: var(--so-brand);
+    }
+  }
 }
