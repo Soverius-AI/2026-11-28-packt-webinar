@@ -23,4 +23,4 @@ Open [Incident management for Part 0](http://localhost:4301/) and ask “In one 
 
 The [route](apps/incident-system/backend/src/server.ts) handles the HTTP request. The [SDK call](apps/incident-system/backend/src/chat.ts) sends the question and extracts the text. The [Angular panel](apps/incident-system/frontend/src/app/domains/facility/feat-dashboard/plain-chat.ts) displays the reply.
 
-Continue on `demo/live-coding-start` and ask the same question at [the HUI dashboard](http://localhost:4300/) to introduce CopilotKit and Mastra.
+Continue on `demo/live-coding-start` and ask the same question at [the AG-UI dashboard](http://localhost:4300/) to introduce CopilotKit and Mastra.
