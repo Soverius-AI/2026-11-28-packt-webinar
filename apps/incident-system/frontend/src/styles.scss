@@ -94,3 +94,55 @@ app-agent-chat copilot-chat-view-input-container > div {
 app-agent-chat copilot-chat-view-feather {
   display: none;
 }
+
+/* Apply the factory palette to the built-in A2UI components in both hosts. */
+app-facility-dashboard .workspace-grid copilot-a2ui-surface {
+  --a2ui-color-border: var(--so-border);
+  --a2ui-color-surface: var(--so-surface-soft);
+  --a2ui-color-muted: var(--so-text-muted);
+  --a2ui-card-padding: 12px;
+  --a2ui-card-shadow: none;
+  --a2ui-spacing-m: 6px;
+  --a2ui-row-gap: 8px;
+  --a2ui-border-radius: 10px;
+
+  copilot-a2ui-row:has(copilot-a2ui-card) {
+    flex-wrap: wrap;
+  }
+
+  copilot-a2ui-card {
+    flex: 1 1 8.5rem;
+    min-width: 0;
+    margin: 0;
+    border-top: 3px solid var(--so-brand);
+
+    h3 {
+      margin: 0;
+      color: var(--so-brand-hover);
+      font-size: 1.5rem;
+      line-height: 1.1;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    small.caption {
+      width: fit-content;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--so-surface-tint);
+      text-transform: capitalize;
+    }
+  }
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+}
