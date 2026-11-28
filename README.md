@@ -36,3 +36,7 @@ Open the incident assistant and enter “The cooling tunnel is running warm. Giv
 ## A2UI — Dynamic dashboard
 
 Select **Dynamic** next to Snapshot and Reading log. Ask “Show the cooling tunnel triage in the Dynamic view.” The dashboard and chat read the same A2UI activity, with its surface mounted in the dashboard while Dynamic is selected. Switch to Snapshot to show the inline chat surface again.
+
+## A2UI — Custom Angular catalogue entry
+
+In **Dynamic**, ask “Show cooling-air and product surface temperature. Render each reading with MetricReading.” The catalogue keeps the Angular basic components and adds a Soverius-styled tile with a label, reading, unit and condition.
