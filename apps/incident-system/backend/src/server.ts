@@ -93,7 +93,8 @@ export const createFacilityServer = (
       }
 
       if (method === "GET" && url.pathname === "/api/incident-replay") {
-        sendJson(response, 200, await getCoolingReplay(repository));
+        const closeUp = url.searchParams.get("window") === "intervention";
+        sendJson(response, 200, await getCoolingReplay(repository, closeUp));
         return;
       }
 

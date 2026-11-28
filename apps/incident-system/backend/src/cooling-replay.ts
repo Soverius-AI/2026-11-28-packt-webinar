@@ -55,14 +55,19 @@ const minute = 60_000;
 const hour = 60 * minute;
 const warningThreshold = 18;
 
-export async function getCoolingReplay(repository: FacilityRepository) {
+export async function getCoolingReplay(
+  repository: FacilityRepository,
+  closeUp = false,
+) {
   const { auditServiceAvailable, report } = await readLatestAuditReport();
   const now = Date.now();
   const reportTime = report ? Date.parse(report.actionAt) : now;
-  const hasRecentReport = report !== null && reportTime >= now - 6 * 24 * hour;
+  const hasRecentReport =
+    report !== null && reportTime >= now - 6 * 24 * hour && reportTime <= now;
   const anchor = hasRecentReport ? reportTime : now;
   const startOfSearch = anchor - 24 * hour;
-  const end = Math.min(now, anchor + hour);
+  const showCloseUp = closeUp && hasRecentReport;
+  const end = Math.min(now, anchor + (showCloseUp ? 5 * minute : hour));
   const historyHours = Math.ceil((now - startOfSearch) / hour);
   const histories = seriesDefinitions.map((definition) => {
     const history = repository.getHistory(definition.id, historyHours);
@@ -88,10 +93,9 @@ export async function getCoolingReplay(repository: FacilityRepository) {
       previous.value <= warningThreshold
     );
   });
-  const start = Math.max(
-    startOfSearch,
-    (warning?.time ?? anchor) - 45 * minute,
-  );
+  const start = showCloseUp
+    ? anchor - 5 * minute
+    : Math.max(startOfSearch, (warning?.time ?? anchor) - 45 * minute);
   const activeAlarm = repository
     .getDashboard()
     .rooms.flatMap((room) => room.metrics)
@@ -111,7 +115,7 @@ export async function getCoolingReplay(repository: FacilityRepository) {
       ? Date.parse(approval.decidedAt)
       : null;
   const events = [];
-  if (warning) {
+  if (warning && warning.time >= start) {
     events.push({
       time: warning.time,
       kind: "warning",
@@ -141,6 +145,9 @@ export async function getCoolingReplay(repository: FacilityRepository) {
     start,
     end,
     warningThreshold,
+    highlightSeriesId: showCloseUp
+      ? "cooling-product-surface-temperature"
+      : null,
     auditServiceAvailable,
     events: events.sort((first, second) => first.time - second.time),
     series: histories.map((series) => ({

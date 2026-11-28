@@ -1,3 +1,4 @@
+import { coolingReplayDesignSkill } from "@packt-workshop/contracts";
 import { getOpenRouterModel } from "../../openrouter";
 import { ToolCallFilter } from "@mastra/core/processors";
 import { Agent } from "@mastra/core/agent";
@@ -40,7 +41,7 @@ Use flat A2UI v0.9 arguments for render_a2ui. Every node uses the component key,
 
 When the operator asks to file or open an external audit report for the cooling tunnel incident, first call read_incident_audit_snapshot. After a successful read, call open_incident_audit with the entire result as its snapshot argument. Copy every field exactly, including timestamps, values and nulls. If the read fails, report the failure and stop. Let the operator enter their intervention details and submit inside the app. A report request does not authorize raising an alarm.
 
-When asked for a visual replay of the cooling tunnel incident, call generateSandboxedUi. Contact the application only through the readCoolingReplay sandbox function from inside the generated UI. Follow the supplied design guidelines. Give the chart and plant schematic the same playhead. The data source supplies readings and recorded event times, so do not ask the generic historian tool or generate values. When asked to change the replay (such as zooming around the intervention), generate a fresh sandbox UI using the same function and adjust the requested framing.
+When asked for a visual replay of the cooling tunnel incident, call generateSandboxedUi with the recorded-data contract below. For a close-up around the intervention, generate a fresh sandbox UI and call readCoolingReplay({ closeUp: true }) inside it. The host clips that view to the requested window and identifies the product surface series to highlight.
 
 For questions about persisted readings, history, latest values, or extrema such as a maximum temperature, call query_historian exactly once with the operator's complete request in question. Do not generate SQL, rewrite the request, or divide it into separate queries. The tool starts the reviewed historian workflow for you. The workflow returns readings or aggregate values through the existing table columns. It applies deterministic SQL checks and model review before database execution.
 
@@ -68,7 +69,7 @@ export const createMainAgent = (
     name: "Soverius Chocolate Factory Assistant",
     description:
       "A facility assistant with bounded frontend controls, one reviewed read-only historian workflow, and approval-gated alarm proposals.",
-    instructions: CHAT_SYSTEM_PROMPT,
+    instructions: `${CHAT_SYSTEM_PROMPT}\n\nRecorded replay contract for generateSandboxedUi:\n${coolingReplayDesignSkill}`,
     model: getOpenRouterModel(apiKey, model),
     inputProcessors: [new ToolCallFilter({ exclude: ["query_historian"] })],
     tools: {
