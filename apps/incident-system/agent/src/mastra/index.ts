@@ -29,7 +29,12 @@ export const historianQueryWorkflow = createHistorianQueryWorkflow(
   facilityBaseUrl,
 );
 
-export const mainAgent = createMainAgent(apiKey, model, historianQueryWorkflow);
+export const mainAgent = createMainAgent(
+  apiKey,
+  model,
+  historianQueryWorkflow,
+  facilityBaseUrl,
+);
 
 export const mastra = new Mastra({
   server: {

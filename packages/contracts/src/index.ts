@@ -122,6 +122,26 @@ export const facilityDashboardSchema = z.object({
 });
 export type FacilityDashboard = z.infer<typeof facilityDashboardSchema>;
 
+export const incidentAuditSnapshotSchema = z.object({
+  incidentId: z.string().min(1),
+  capturedAt: z.iso.datetime(),
+  readings: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        room: z.string().min(1),
+        name: z.string().min(1),
+        value: z.number().nullable(),
+        unit: z.string(),
+        condition: metricConditionSchema,
+        observedAt: z.iso.datetime(),
+        alarmId: z.string().min(1).nullable(),
+      }),
+    )
+    .min(1),
+});
+export type IncidentAuditSnapshot = z.infer<typeof incidentAuditSnapshotSchema>;
+
 export const metricUpdateEventSchema = z.object({
   type: z.literal("metric.updated"),
   metric: metricSummarySchema,

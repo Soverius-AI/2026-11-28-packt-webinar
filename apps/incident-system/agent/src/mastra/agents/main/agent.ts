@@ -2,6 +2,7 @@ import { getOpenRouterModel } from "../../openrouter";
 import { ToolCallFilter } from "@mastra/core/processors";
 import { Agent } from "@mastra/core/agent";
 import { createHistorianQueryWorkflow } from "../../workflows/historian-query/workflow";
+import { createReadIncidentAuditSnapshotTool } from "./tools/read-incident-audit-snapshot-tool";
 import { createQueryHistorianTool } from "./tools/query-historian-tool";
 
 // Main conversational agent exposed through CopilotKit.
@@ -37,7 +38,7 @@ Use flat A2UI v0.9 arguments for render_a2ui. Every node uses the component key,
   {"id":"surface-condition","component":"Text","variant":"caption","text":"SURFACE_CONDITION"}
 ]}
 
-When the operator asks to file or open an external audit report for the cooling tunnel incident, call open_incident_audit. The service prefills the incident and readings. Let the operator enter what they did and observed and submit inside the app. A report request does not authorize raising an alarm.
+When the operator asks to file or open an external audit report for the cooling tunnel incident, first call read_incident_audit_snapshot. After a successful read, call open_incident_audit with the entire result as its snapshot argument. Copy every field exactly, including timestamps, values and nulls. If the read fails, report the failure and stop. Let the operator enter their intervention details and submit inside the app. A report request does not authorize raising an alarm.
 
 For questions about persisted readings, history, latest values, or extrema such as a maximum temperature, call query_historian exactly once with the operator's complete request in question. Do not generate SQL, rewrite the request, or divide it into separate queries. The tool starts the reviewed historian workflow for you. The workflow returns readings or aggregate values through the existing table columns. It applies deterministic SQL checks and model review before database execution.
 
@@ -55,6 +56,7 @@ export const createMainAgent = (
   apiKey: string,
   model: string,
   historianQueryWorkflow: ReturnType<typeof createHistorianQueryWorkflow>,
+  facilityBaseUrl: string,
 ) => {
 
   const query_historian = createQueryHistorianTool(historianQueryWorkflow);
@@ -67,6 +69,9 @@ export const createMainAgent = (
     instructions: CHAT_SYSTEM_PROMPT,
     model: getOpenRouterModel(apiKey, model),
     inputProcessors: [new ToolCallFilter({ exclude: ["query_historian"] })],
-    tools: { query_historian },
+    tools: {
+      query_historian,
+      read_incident_audit_snapshot: createReadIncidentAuditSnapshotTool(facilityBaseUrl),
+    },
   });
 };
