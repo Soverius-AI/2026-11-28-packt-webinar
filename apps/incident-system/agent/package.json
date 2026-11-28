@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "mastra build --studio",
-    "dev": "mastra dev --env ../../../.env",
+    "dev": "node -e \"require('node:fs').rmSync('../../../packages/contracts/node_modules/.cache/@packt-workshop__contracts.mjs', { force: true })\" && mastra dev --env ../../../.env",
     "start": "mastra start --env ../../../.env"
   },
   "dependencies": {
