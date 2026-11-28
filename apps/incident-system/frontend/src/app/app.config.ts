@@ -7,6 +7,7 @@ import { investigationActivityType, investigationProgressSchema } from '@packt-w
 import { InvestigationProgressCard } from './domains/facility/feat-dashboard/agent/investigation-progress-card';
 
 import { routes } from './app.routes';
+import { basicCatalog } from '@copilotkit/angular/a2ui';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,6 +15,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideRouter(routes),
     provideCopilotKit({
+      a2ui: { catalog: basicCatalog, includeSchema: true },
       runtimeUrl: '/api/copilotkit',
       renderActivityMessages: [
         {
