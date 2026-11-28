@@ -8,6 +8,7 @@ services:
       FACILITY_HOST: 0.0.0.0
       COPILOTKIT_TELEMETRY_DISABLED: "true"
       MASTRA_BASE_URL: http://mastra:4211
+      AUDIT_MCP_URL: http://audit:3108/mcp
       FACILITY_DB_PATH: /data/facility.sqlite
     ports: ["127.0.0.1:${FACILITY_PORT:-3101}:3101"]
     volumes:
@@ -17,6 +18,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  audit:
+    image: soverius/audit-trail:offline-v1
+    build: {context: ., dockerfile: apps/audit-trail/Dockerfile}
+    init: true
+    environment:
+      AUDIT_HOST: 0.0.0.0
+      AUDIT_DATABASE_PATH: /data/audit.sqlite
+      FACILITY_BASE_URL: http://incident-backend:3101
+    volumes:
+      - audit-data:/data
+    depends_on:
+      incident-backend: {condition: service_healthy}
   incident:
     image: soverius/incident:offline-v1
     build: {context: ., dockerfile: apps/incident-system/Dockerfile, target: incident}
@@ -48,3 +61,4 @@ services:
 volumes:
   incident-data:
   mastra-data:
+  audit-data:

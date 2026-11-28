@@ -119,6 +119,16 @@ export const createWorkshopCopilotRuntime = (
   const remoteAgent = mastraClient.getAgent("default");
   const runtime = new CopilotRuntime({
     a2ui: { injectA2UITool: true },
+    mcpApps: {
+      servers: [
+        {
+          type: "http",
+          url:
+            process.env["AUDIT_MCP_URL"] ??
+            `http://127.0.0.1:${process.env["AUDIT_PORT"] ?? "3108"}/mcp`,
+        },
+      ],
+    },
     agents: {
       // The bridge and runtime share AG-UI 1.0.2 at runtime, but pnpm's
       // peer-isolated declarations give AbstractAgent's private fields

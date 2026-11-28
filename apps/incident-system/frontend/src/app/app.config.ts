@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideCopilotChatLabels, provideCopilotKit } from '@copilotkit/angular';
 
+import { provideMCPApps } from '@copilotkit/angular/mcp-apps';
 import { createAngularCatalog } from '@copilotkit/angular/a2ui';
 
 import { investigationActivityType, investigationProgressSchema } from '@packt-workshop/contracts';
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
         },
       ],
     }),
+    provideMCPApps(),
     provideCopilotChatLabels({
       chatInputPlaceholder: 'Ask about this view or its history…',
       welcomeMessageText: 'Ask me to adjust this view or query the read-only historian.',

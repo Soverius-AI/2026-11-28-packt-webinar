@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>External audit report</title>
+<style>
+  :root { font: 15px system-ui, sans-serif; color: #172331; background: #fff; }
+  body { margin: 0; padding: 18px; }
+  h2 { margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  ul { padding: 0; margin: 10px 0; list-style: none; }
+  li { padding: 8px 0; border-bottom: 1px solid #dbe4ee; overflow-wrap: anywhere; }
+  small, label { display: block; }
+  form:not([hidden]) { display: grid; gap: 10px; }
+  input, textarea, button { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #697f98; border-radius: 5px; font: inherit; }
+  button { color: #fff; background: #154779; cursor: pointer; }
+  button:disabled { opacity: .65; cursor: default; }
+  #status { margin-top: 12px; }
+</style>
+<main>
+  <h2>Incident audit report</h2>
+  <p id="incident">Waiting for facility evidence…</p>
+  <ul id="readings" aria-label="Prefilled readings"></ul>
+  <form id="report" hidden>
+    <label>Time of intervention <input name="actionAt" type="datetime-local" required></label>
+    <label>What did you do? <textarea name="action" required maxlength="2000" rows="3"></textarea></label>
+    <label>What did you observe? <textarea name="observations" maxlength="2000" rows="2"></textarea></label>
+    <button>Submit audit report</button>
+  </form>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const form = document.querySelector('#report');
+  const status = document.querySelector('#status');
+  const button = form.querySelector('button');
+  let draft;
+  let nextId = 0;
+  const pending = new Map();
+
+  function send(message) {
+    window.parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+  }
+
+  function request(method, params) {
+    return new Promise((resolve, reject) => {
+      const id = ++nextId;
+      const timeout = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error('The audit service did not respond. You can try again.'));
+      }, 15000);
+      pending.set(id, (message) => {
+        clearTimeout(timeout);
+        if (message.error) reject(new Error(message.error.message));
+        else resolve(message.result);
+      });
+      send({ id, method, params });
+    });
+  }
+
+  function renderDraft(result) {
+    if (!result?.id || !Array.isArray(result.readings)) return;
+    draft = result;
+    document.querySelector('#incident').textContent =
+      result.incidentId + ' · Captured ' + new Date(result.capturedAt).toLocaleString();
+    document.querySelector('#readings').replaceChildren(...result.readings.map((reading) => {
+      const item = document.createElement('li');
+      const value = reading.value === null ? 'Unavailable' : reading.value + ' ' + reading.unit;
+      item.textContent = reading.room + ' · ' + reading.name + ' · ' + value + ' · ' + reading.condition;
+      const time = document.createElement('small');
+      time.textContent = new Date(reading.observedAt).toLocaleString();
+      item.append(time);
+      return item;
+    }));
+    const now = new Date();
+    form.elements.actionAt.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 16);
+    form.hidden = false;
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.data?.jsonrpc !== '2.0') return;
+    const message = event.data;
+    if (message.method === 'ui/notifications/tool-result') {
+      if (message.params?.isError) status.textContent = 'Could not prepare the audit draft.';
+      else renderDraft(message.params?.structuredContent);
+    }
+    const resolve = pending.get(message.id);
+    if (resolve) {
+      pending.delete(message.id);
+      resolve(message);
+    }
+  });
+
+  request('ui/initialize', {
+    protocolVersion: '2026-01-26', appInfo: { name: 'Incident audit', version: '1.0.0' }, appCapabilities: {},
+  }).then(() => send({ method: 'ui/notifications/initialized' }))
+    .catch((error) => { status.textContent = error.message; });
+
+  new ResizeObserver(() => send({
+    method: 'ui/notifications/size-changed', params: { height: document.querySelector('main').offsetHeight + 36 },
+  })).observe(document.querySelector('main'));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!draft || button.disabled) return;
+    button.disabled = true;
+    status.textContent = 'Submitting…';
+    try {
+      const data = new FormData(form);
+      const result = await request('tools/call', {
+        name: 'submit_incident_audit',
+        arguments: {
+          id: draft.id,
+          actionAt: new Date(data.get('actionAt')).toISOString(),
+          action: data.get('action'),
+          observations: data.get('observations'),
+        },
+      });
+      if (result?.isError || result?.structuredContent?.id !== draft.id) {
+        throw new Error(result?.content?.[0]?.text || 'The audit report could not be submitted.');
+      }
+      form.querySelectorAll('input, textarea').forEach((field) => { field.readOnly = true; });
+      status.textContent = 'Submitted. Audit report ' + draft.id;
+    } catch (error) {
+      status.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+</script>
