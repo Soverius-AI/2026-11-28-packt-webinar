@@ -1,3 +1,4 @@
+export { coolingReplayDesignSkill } from "./cooling-replay-design.js";
 export {
   HistorianPolicyError,
   validateHistorianStatement,
