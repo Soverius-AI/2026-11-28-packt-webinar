@@ -3,10 +3,8 @@ import {
   connectAgentContext,
   registerFrontendTool,
   injectAgentStore,
-  registerHumanInTheLoop,
 } from '@copilotkit/angular';
 import {
-  alarmApprovalToolSchema,
   clearFiltersToolSchema,
   getUserTimeZone,
   listConditionsToolSchema,
@@ -14,14 +12,11 @@ import {
   listRoomsToolSchema,
   listShiftManagersToolSchema,
   resolveFacilityViewAvailableOptions,
-  searchFacilityMetricsToolSchema,
   setViewToolSchema,
   historianToolResultSchema,
   updateFiltersToolSchema,
 } from '@packt-workshop/contracts';
 import { FacilityStore } from '../../data/facility-store';
-import { AlarmApprovalCard } from './alarm-approval-card';
-import { searchFacilityMetrics } from './facility-metric-search';
 
 export function connectFacilityAgent(): void {
   const store = inject(FacilityStore);
@@ -162,18 +157,6 @@ export function connectFacilityAgent(): void {
     handler: async (input) => listMetrics(input),
   });
   registerFrontendTool({
-    name: 'search_facility_metrics',
-    description: 'Search the current facility metric catalogue by keywords in room and metric names.',
-    parameters: searchFacilityMetricsToolSchema,
-    agentId: 'default',
-    followUp: true,
-    handler: async (input) => {
-      const validation = searchFacilityMetricsToolSchema.safeParse(input);
-      if (!validation.success) return invalidToolPayload(validation.error.issues[0]?.message);
-      return { matches: searchFacilityMetrics(store.metricOptions(), validation.data.query) };
-    },
-  });
-  registerFrontendTool({
     name: 'list_shift_managers',
     description: 'List the shift managers currently available for reading-log filtering.',
     parameters: listShiftManagersToolSchema,
@@ -235,13 +218,5 @@ export function connectFacilityAgent(): void {
       if (!validation.success) return invalidToolPayload(validation.error.issues[0]?.message);
       return store.configureFacilityView({ action: 'clear_filters', ...validation.data });
     },
-  });
-  registerHumanInTheLoop({
-    name: 'review_alarm',
-    description:
-      'Ask the operator to approve or reject raising an alarm for one exact metric. Use an ID and name returned by list_metrics and explain why the alarm is proposed.',
-    parameters: alarmApprovalToolSchema,
-    component: AlarmApprovalCard,
-    agentId: 'default',
   });
 }

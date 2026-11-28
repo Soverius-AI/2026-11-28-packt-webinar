@@ -1,19 +1,10 @@
 import { Component, computed } from '@angular/core';
 import { injectAgentStore, injectCopilotKitConfig } from '@copilotkit/angular';
-import { CopilotA2UICatalog, CopilotA2UISurface } from '@copilotkit/angular/a2ui';
+import { CopilotA2UICatalog } from '@copilotkit/angular/a2ui';
 
 @Component({
   selector: 'app-dynamic-a2ui-view',
-  imports: [CopilotA2UISurface],
-  template: `
-    @if (catalog; as activeCatalog) {
-      @if (operations().length) {
-        <copilot-a2ui-surface [catalog]="activeCatalog" [operations]="operations()" />
-      } @else {
-        <p>Ask the factory assistant to show the cooling tunnel triage.</p>
-      }
-    }
-  `,
+  template: `<p>Ask the factory assistant to show the cooling tunnel triage.</p>`,
   styles: `
     :host {
       display: block;

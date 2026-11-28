@@ -1,4 +1,3 @@
-import { DynamicA2UIView } from './dynamic-a2ui-view';
 import { AgentChatComponent } from './agent/agent-chat.component';
 import { connectFacilityAgent } from './agent/connect-facility-agent';
 import { AlarmAudit } from '../ui/alarm-audit';
@@ -13,7 +12,6 @@ import { MetricHistory } from '../ui/metric-history';
   selector: 'app-facility-dashboard',
   imports: [
     AgentChatComponent,
-    DynamicA2UIView,
     AlarmAudit,
     FacilityHeader,
     ReadingFilters,
@@ -41,7 +39,7 @@ import { MetricHistory } from '../ui/metric-history';
           <button type="button" (click)="store.loadDashboard()">Try again</button>
         </section>
       } @else {
-        <div class="workspace-grid" [class.dynamic-mode]="store.displayMode() === 'dynamic'">
+        <div class="workspace-grid">
           <section class="site-overview" aria-labelledby="rooms-title">
             <div class="section-heading">
               <div>
@@ -77,16 +75,6 @@ import { MetricHistory } from '../ui/metric-history';
                 Reading log
                 <small>Historical readings · filterable</small>
               </button>
-              <button
-                type="button"
-                role="tab"
-                [attr.aria-selected]="store.displayMode() === 'dynamic'"
-                [class.active]="store.displayMode() === 'dynamic'"
-                (click)="store.setDisplayMode('dynamic')"
-              >
-                Dynamic
-                <small>Agent-generated view</small>
-              </button>
               @if (store.historianResult()) {
                 <button
                   type="button"
@@ -102,9 +90,7 @@ import { MetricHistory } from '../ui/metric-history';
             </div>
 
             <section class="room" aria-labelledby="rooms-title">
-              @if (store.displayMode() === 'dynamic') {
-                <app-dynamic-a2ui-view />
-              } @else if (store.displayMode() !== 'snapshot') {
+              @if (store.displayMode() !== 'snapshot') {
                 @if (
                   store.displayMode() === 'historian-result' && store.historianResult();
                   as result
@@ -252,7 +238,7 @@ import { MetricHistory } from '../ui/metric-history';
 
     .mode-switch {
       display: inline-grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(190px, 1fr));
       padding: 4px;
       margin-bottom: 14px;
       border: 1px solid var(--so-border);
@@ -261,7 +247,7 @@ import { MetricHistory } from '../ui/metric-history';
     }
 
     .mode-switch.has-historian-result {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
     }
 
     .mode-switch button {
