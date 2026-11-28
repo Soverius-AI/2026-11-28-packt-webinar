@@ -21,7 +21,7 @@ docker compose up --build
 
 Open [Incident management](http://localhost:4300/) or [Mastra Studio](http://localhost:4211/).
 
-## HUI — chat, frontend search and approval
+## AG-UI — chat, frontend search and approval
 
 Open the factory assistant. Ask “In one sentence, what does a cooling tunnel do in chocolate production?” to show a streamed reply from the Mastra agent through CopilotKit.
 
