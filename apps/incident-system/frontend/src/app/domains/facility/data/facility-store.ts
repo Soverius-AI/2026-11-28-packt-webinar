@@ -70,17 +70,20 @@ export const FacilityStore = signalStore(
         })),
       ),
     );
-    const facilityViewState = computed<FacilityViewState>(() => ({
-      view: store.displayMode() === 'snapshot' ? ('snapshot' as const) : ('reading-log' as const),
-      filters: {
-        from: store.updatedFrom() || null,
-        to: store.updatedTo() || null,
-        shiftManager: store.shiftManagerFilter() || null,
-        roomId: store.roomFilter() || null,
-        metricId: store.metricFilter() || null,
-        condition: metricConditionSchema.safeParse(store.conditionFilter()).data ?? null,
-      },
-    }));
+    const facilityViewState = computed<FacilityViewState>(() => {
+      const mode = store.displayMode();
+      return {
+        view: mode === 'historian-result' ? 'reading-log' : mode,
+        filters: {
+          from: store.updatedFrom() || null,
+          to: store.updatedTo() || null,
+          shiftManager: store.shiftManagerFilter() || null,
+          roomId: store.roomFilter() || null,
+          metricId: store.metricFilter() || null,
+          condition: metricConditionSchema.safeParse(store.conditionFilter()).data ?? null,
+        },
+      };
+    });
     const currentRows = computed(() =>
       rooms().flatMap((room) => room.metrics.map((metric) => ({ room, metric }))),
     );
@@ -154,7 +157,7 @@ export const FacilityStore = signalStore(
         const next = resolveFacilityViewDates(
           applyFacilityViewCommand(store.facilityViewState(), validatedCommand),
         );
-        const nextDisplayMode: DisplayMode = next.view === 'snapshot' ? 'snapshot' : 'reading-log';
+        const nextDisplayMode = next.view;
         const viewChanged = nextDisplayMode !== store.displayMode();
 
         patchState(store, { updatedFrom: next.filters.from ?? '' });
@@ -197,7 +200,7 @@ export const FacilityStore = signalStore(
           });
           return;
         }
-        void actions.loadReadingEntries();
+        if (mode === 'reading-log') void actions.loadReadingEntries();
       },
 
       async loadDashboard(showLoading = true): Promise<void> {
@@ -365,7 +368,8 @@ export const FacilityStore = signalStore(
         stopMetricUpdates = undefined;
         patchState(store, { continuousUpdates: false });
         patchState(store, { latestUpdatedMetricId: undefined });
-        patchState(store, { status: 'Reading log mode. Live snapshot updates are paused.' });
+        const mode = store.displayMode() === 'dynamic' ? 'Dynamic' : 'Reading log';
+        patchState(store, { status: `${mode} mode. Live snapshot updates are paused.` });
       },
 
       _errorMessage(error: unknown): string {

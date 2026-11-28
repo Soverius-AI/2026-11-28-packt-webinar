@@ -1,5 +1,5 @@
 import type { FacilityDashboard, HistorianToolResult } from '@packt-workshop/contracts';
-export type DisplayMode = 'snapshot' | 'reading-log' | 'historian-result';
+export type DisplayMode = 'snapshot' | 'reading-log' | 'dynamic' | 'historian-result';
 export type HistorianSelection = Extract<HistorianToolResult, { status: 'executed' }> & {
   id: string;
 };

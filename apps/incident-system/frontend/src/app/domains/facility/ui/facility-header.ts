@@ -35,6 +35,9 @@ import type { DisplayMode } from '../model/facility';
             @case ('reading-log') {
               Reading log
             }
+            @case ('dynamic') {
+              Dynamic
+            }
             @case ('historian-result') {
               Historian result
             }

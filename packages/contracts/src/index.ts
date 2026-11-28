@@ -170,7 +170,7 @@ export const facilityReadingPageSchema = z.object({
 });
 export type FacilityReadingPage = z.infer<typeof facilityReadingPageSchema>;
 
-export const facilityViewModeSchema = z.enum(["snapshot", "reading-log"]);
+export const facilityViewModeSchema = z.enum(["snapshot", "reading-log", "dynamic"]);
 export type FacilityViewMode = z.infer<typeof facilityViewModeSchema>;
 
 export const facilityViewFilterNameSchema = z.enum([

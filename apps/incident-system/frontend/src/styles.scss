@@ -94,3 +94,8 @@ app-agent-chat copilot-chat-view-input-container > div {
 app-agent-chat copilot-chat-view-feather {
   display: none;
 }
+
+/* In Dynamic mode the application panel is the host for the same A2UI operations. */
+.dynamic-mode app-agent-chat .copilot-a2ui-surface-renderer-layout {
+  display: none;
+}

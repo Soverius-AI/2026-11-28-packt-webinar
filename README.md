@@ -32,3 +32,7 @@ Ask “Propose raising an alarm for the Packaging hall air temperature so the op
 ## A2UI — cooling tunnel triage
 
 Open the incident assistant and enter “The cooling tunnel is running warm. Give me a triage view.” The agent reads the facility snapshot and arranges catalogue components in chat. Then ask “Put product surface temperature first and keep the other readings.” The operator can distinguish a sensor warning from an active alarm and see suggested checks below the readings.
+
+## A2UI — Dynamic dashboard
+
+Select **Dynamic** next to Snapshot and Reading log. Ask “Show the cooling tunnel triage in the Dynamic view.” The dashboard and chat read the same A2UI activity, with its surface mounted in the dashboard while Dynamic is selected. Switch to Snapshot to show the inline chat surface again.
