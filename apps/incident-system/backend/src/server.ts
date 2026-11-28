@@ -5,21 +5,20 @@ import {
 } from "node:http";
 import {
   alarmApprovalRequestSchema,
-  historianQueryInputSchema,
   alarmActionRequestSchema,
-  historianExecutionRequestSchema,
   metricConditionSchema,
   raiseAlarmRequestSchema,
 } from "@packt-workshop/contracts";
-import type { NodeCopilotListener } from "@copilotkit/runtime/v2/node";
-import type { InvestigateHistorian } from "./investigate-historian.js";
+import { z } from "zod";
+import type { ReplyToChat } from "./chat.js";
 import type { LiveTelemetry } from "./live-telemetry.js";
 import {
   FacilityRepository,
   FacilityRepositoryError,
   type ReadingEntryFilters,
 } from "./repository.js";
-import type { HistorianQueryExecutor } from "./historian-query.js";
+
+const chatRequest = z.object({ question: z.string().trim().min(1).max(4000) });
 
 const sendJson = (
   response: ServerResponse,
@@ -57,17 +56,29 @@ const readBody = async (request: IncomingMessage): Promise<unknown> => {
 export const createFacilityServer = (
   repository: FacilityRepository,
   telemetry: LiveTelemetry,
-  investigate: InvestigateHistorian,
-  historian?: HistorianQueryExecutor,
-  copilotRuntime?: NodeCopilotListener,
+  replyToChat: ReplyToChat | undefined,
 ) =>
   createServer(async (request, response) => {
     try {
       const method = request.method ?? "GET";
       const url = new URL(request.url ?? "/", "http://localhost");
 
-      if (copilotRuntime && url.pathname.startsWith("/api/copilotkit")) {
-        await copilotRuntime(request, response);
+      if (method === "POST" && url.pathname === "/api/chat") {
+        const { question } = chatRequest.parse(await readBody(request));
+        if (!replyToChat) {
+          sendJson(response, 503, {
+            error:
+              "Set OPENROUTER_API_KEY in .env and restart the facility service.",
+          });
+          return;
+        }
+        try {
+          sendJson(response, 200, await replyToChat(question));
+        } catch {
+          sendJson(response, 502, {
+            error: "The model did not return a reply.",
+          });
+        }
         return;
       }
       if (method === "GET" && url.pathname === "/api/alarm-approvals") {
@@ -77,12 +88,6 @@ export const createFacilityServer = (
       if (method === "POST" && url.pathname === "/api/alarm-approvals") {
         const input = alarmApprovalRequestSchema.parse(await readBody(request));
         sendJson(response, 200, repository.decideAlarmApproval(input));
-        return;
-      }
-
-      if (method === "POST" && url.pathname === "/api/investigate") {
-        const input = historianQueryInputSchema.parse(await readBody(request));
-        sendJson(response, 200, await investigate(input.question));
         return;
       }
 
@@ -121,20 +126,6 @@ export const createFacilityServer = (
           condition ? metricConditionSchema.parse(condition) : undefined,
         );
         sendJson(response, 200, repository.getReadingEntries(filters));
-        return;
-      }
-
-      if (method === "POST" && url.pathname === "/api/historian/query") {
-        if (!historian) {
-          sendJson(response, 503, {
-            error: "The historian query boundary is unavailable.",
-          });
-          return;
-        }
-        const input = historianExecutionRequestSchema.parse(
-          await readBody(request),
-        );
-        sendJson(response, 200, await historian.execute(input));
         return;
       }
 

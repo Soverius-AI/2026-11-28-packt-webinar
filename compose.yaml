@@ -1,15 +1,16 @@
-name: packt-incident-management
+name: packt-incident-management-zero
 services:
   incident-backend:
-    image: soverius/incident-backend:offline-v1
+    image: soverius/packt-zero-backend:local
     build: {context: ., dockerfile: apps/incident-system/Dockerfile, target: incident-backend}
     init: true
     environment:
       FACILITY_HOST: 0.0.0.0
-      COPILOTKIT_TELEMETRY_DISABLED: "true"
-      MASTRA_BASE_URL: http://mastra:4211
+      FACILITY_PORT: 3101
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
       FACILITY_DB_PATH: /data/facility.sqlite
-    ports: ["127.0.0.1:${FACILITY_PORT:-3101}:3101"]
+    ports: ["127.0.0.1:${FACILITY_PORT:-3102}:3101"]
     volumes:
       - incident-data:/data
     healthcheck:
@@ -18,33 +19,10 @@ services:
       timeout: 3s
       retries: 20
   incident:
-    image: soverius/incident:offline-v1
+    image: soverius/packt-zero-frontend:local
     build: {context: ., dockerfile: apps/incident-system/Dockerfile, target: incident}
-    ports: ["127.0.0.1:${INCIDENT_PORT:-4300}:80"]
+    ports: ["127.0.0.1:${INCIDENT_PORT:-4301}:80"]
     depends_on:
       incident-backend: {condition: service_healthy}
-  mastra:
-    image: soverius/workshop-mastra:offline-v1
-    build: {context: ., dockerfile: apps/incident-system/Dockerfile, target: mastra}
-    init: true
-    ports: ["127.0.0.1:${MASTRA_PORT:-4211}:4211"]
-    environment:
-      MASTRA_HOST: 0.0.0.0
-      MASTRA_PORT: 4211
-      MASTRA_TELEMETRY_DISABLED: "1"
-      MASTRA_STORAGE_PATH: /data/mastra.sqlite
-      FACILITY_BASE_URL: http://incident-backend:3101
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      CHOKIDAR_USEPOLLING: "true"
-    volumes:
-      - ./apps/incident-system/agent/src:/app/apps/incident-system/agent/src
-      - mastra-data:/data
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4211/api/agents').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
 volumes:
   incident-data:
-  mastra-data:

@@ -6,8 +6,6 @@ import {
   type AlarmApprovalAudit,
   type AlarmApprovalAuditEntry,
   type AlarmApprovalRequest,
-  historianToolResultSchema,
-  type HistorianToolResult,
   facilityDashboardSchema,
   facilityReadingPageSchema,
   metricAlarmSchema,
@@ -24,13 +22,6 @@ import { firstValueFrom } from 'rxjs';
 @Service()
 export class FacilityClient {
   readonly #http = inject(HttpClient);
-
-  async investigate(question: string): Promise<HistorianToolResult> {
-    const response = await firstValueFrom(
-      this.#http.post<unknown>('/api/investigate', { question }),
-    );
-    return historianToolResultSchema.parse(response);
-  }
 
   async getDashboard(): Promise<FacilityDashboard> {
     const response = await firstValueFrom(this.#http.get<unknown>('/api/dashboard'));

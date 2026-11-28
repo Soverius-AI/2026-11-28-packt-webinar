@@ -18,10 +18,9 @@ import type { DisplayMode } from '../model/facility';
           <p class="eyebrow">Soverius Chocolate operations</p>
           <h1 class="product-title">Incident Management</h1>
           <p class="subtitle">
-            Persistent factory telemetry, historical readings, operator-managed alarms, and reviewed
-            SQL investigations.
+            Persistent factory telemetry, historical readings, and operator-managed alarms.
           </p>
-          <p class="stage-label">AI DevCraft · Agentic UI · CopilotKit</p>
+          <p class="stage-label">Packt webinar · Part 0</p>
         </div>
       </div>
       <div class="header-actions">

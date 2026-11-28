@@ -1,5 +1,4 @@
-import { AgentChatComponent } from './agent/agent-chat.component';
-import { connectFacilityAgent } from './agent/connect-facility-agent';
+import { PlainChat } from './plain-chat';
 import { AlarmAudit } from '../ui/alarm-audit';
 import { Component, inject } from '@angular/core';
 import { FacilityStore } from '../data/facility-store';
@@ -11,7 +10,7 @@ import { MetricHistory } from '../ui/metric-history';
 @Component({
   selector: 'app-facility-dashboard',
   imports: [
-    AgentChatComponent,
+    PlainChat,
     AlarmAudit,
     FacilityHeader,
     ReadingFilters,
@@ -173,7 +172,7 @@ import { MetricHistory } from '../ui/metric-history';
             </section>
           </section>
 
-          <app-agent-chat />
+          <app-plain-chat />
         </div>
       }
 
@@ -324,7 +323,4 @@ import { MetricHistory } from '../ui/metric-history';
 })
 export class FacilityDashboardPage {
   protected readonly store = inject(FacilityStore);
-  constructor() {
-    connectFacilityAgent();
-  }
 }

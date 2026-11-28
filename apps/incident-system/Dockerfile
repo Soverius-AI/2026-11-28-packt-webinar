@@ -20,12 +20,6 @@ ENV FACILITY_HOST=0.0.0.0 FACILITY_DB_PATH=/data/facility.sqlite
 EXPOSE 3101
 CMD ["node", "apps/incident-system/backend/dist/main.js"]
 
-FROM dependencies AS mastra
-COPY apps/incident-system/agent apps/incident-system/agent
-ENV MASTRA_HOST=0.0.0.0 MASTRA_TELEMETRY_DISABLED=1
-EXPOSE 4211
-CMD ["pnpm", "--filter", "@packt-workshop/agent-service", "exec", "mastra", "dev"]
-
 FROM dependencies AS frontend-build
 COPY apps/incident-system/frontend apps/incident-system/frontend
 RUN pnpm --filter angular-host build

@@ -1,8 +1,8 @@
-# Packt incident management
+# Packt incident management · Part 0
 
-This repository contains the incident management app from the iJS Munich AI Engineering workshop, based on [solution-unit-3 at fae6bcf](https://github.com/Soverius-AI/workshop-2026-10-26/commit/fae6bcf17e1b7ce5eb231b3f75b4e291bf9578eb). It includes the Angular app in the Soverius blue theme, the facility service and SQLite historian, and the Mastra agent and CopilotKit integration.
+The Angular dashboard sends one question to `POST /api/chat`. The endpoint uses the OpenAI JavaScript SDK against OpenRouter and returns the assistant's reply as `{ "message": "…" }`. The request carries only the question.
 
-Copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`. Set `OPENROUTER_MODEL` to choose a different OpenRouter model that supports tool calls and structured output.
+Copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`.
 
 ## Run on the host
 
@@ -19,4 +19,8 @@ pnpm dev
 docker compose up --build
 ```
 
-Open [Incident management](http://localhost:4300/) or [Mastra Studio](http://localhost:4211/).
+Open [Incident management for Part 0](http://localhost:4301/) and ask “In one sentence, what does a cooling tunnel do in chocolate production?”
+
+The [route](apps/incident-system/backend/src/server.ts) handles the HTTP request. The [SDK call](apps/incident-system/backend/src/chat.ts) sends the question and extracts the text. The [Angular panel](apps/incident-system/frontend/src/app/domains/facility/feat-dashboard/plain-chat.ts) displays the reply.
+
+Continue on `demo/live-coding-start` and ask the same question at [the HUI dashboard](http://localhost:4300/) to introduce CopilotKit and Mastra.
