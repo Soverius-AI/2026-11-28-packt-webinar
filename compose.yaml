@@ -25,11 +25,8 @@ services:
     environment:
       AUDIT_HOST: 0.0.0.0
       AUDIT_DATABASE_PATH: /data/audit.sqlite
-      FACILITY_BASE_URL: http://incident-backend:3101
     volumes:
       - audit-data:/data
-    depends_on:
-      incident-backend: {condition: service_healthy}
   incident:
     image: soverius/incident:offline-v1
     build: {context: ., dockerfile: apps/incident-system/Dockerfile, target: incident}
