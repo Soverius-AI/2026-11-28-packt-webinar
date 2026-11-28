@@ -7,7 +7,10 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { facilityDashboardSchema } from "@packt-workshop/contracts";
+import {
+  incidentAuditSnapshotSchema,
+  type IncidentAuditSnapshot,
+} from "@packt-workshop/contracts";
 import { z } from "zod";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -16,9 +19,6 @@ if (existsSync(environmentPath)) process.loadEnvFile(environmentPath);
 
 const databasePath =
   process.env["AUDIT_DATABASE_PATH"] ?? resolve(root, "data/audit.sqlite");
-const facilityUrl =
-  process.env["FACILITY_BASE_URL"] ??
-  `http://127.0.0.1:${process.env["FACILITY_PORT"] ?? "3101"}`;
 const appUri = "ui://audit/incident-report.html";
 const appType = "text/html;profile=mcp-app";
 const appHtml = await readFile(
@@ -47,57 +47,14 @@ const submitReport = database.prepare(`
   WHERE id = ? AND submitted_at IS NULL
 `);
 
-const temperatures = new Set([
-  "cooling-air-temperature",
-  "cooling-supply-air-temperature",
-  "cooling-product-surface-temperature",
-  "packaging-air-temperature",
-]);
-
 function readReport(row: Record<string, unknown>) {
   return {
     id: String(row["id"]),
-    ...(JSON.parse(String(row["prefill"])) as Awaited<
-      ReturnType<typeof readPrefill>
-    >),
+    ...(JSON.parse(String(row["prefill"])) as IncidentAuditSnapshot),
     actionAt: row["action_at"],
     action: row["action"],
     observations: row["observations"],
     submittedAt: row["submitted_at"],
-  };
-}
-
-async function readPrefill() {
-  const response = await fetch(new URL("/api/dashboard", facilityUrl), {
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) throw new Error("Could not read the facility snapshot.");
-  const dashboard = facilityDashboardSchema.parse(await response.json());
-  const readings = dashboard.rooms.flatMap((room) =>
-    room.metrics
-      .filter((metric) => temperatures.has(metric.id))
-      .map((metric) => ({
-        id: metric.id,
-        room: room.name,
-        name: metric.name,
-        value: metric.currentNumericValue,
-        unit: metric.unit,
-        condition: metric.condition,
-        observedAt: metric.updatedAt,
-        alarmId: metric.activeAlarm?.id ?? null,
-      })),
-  );
-  const incidentReading = readings.find(
-    (reading) => reading.id === "cooling-air-temperature",
-  );
-  if (!incidentReading)
-    throw new Error("The cooling tunnel reading is unavailable.");
-  return {
-    incidentId:
-      incidentReading.alarmId ??
-      `cooling-tunnel/${incidentReading.observedAt.slice(0, 10)}`,
-    capturedAt: dashboard.generatedAt,
-    readings,
   };
 }
 
@@ -118,21 +75,20 @@ export function createAuditMcp() {
     "open_incident_audit",
     {
       description:
-        "Open the external audit form for the cooling tunnel incident. Prefills the incident reference and facility evidence. Leaves the report for operator submission.",
-      inputSchema: {},
+        "Open the external audit form using the incident snapshot supplied by the caller. Leaves the draft for operator submission.",
+      inputSchema: { snapshot: incidentAuditSnapshotSchema },
       _meta: { ui: { resourceUri: appUri, visibility: ["model"] } },
     },
-    async () => {
-      const prefill = await readPrefill();
+    async ({ snapshot }) => {
       const id = randomUUID();
       database
         .prepare("INSERT INTO reports (id, prefill) VALUES (?, ?)")
-        .run(id, JSON.stringify(prefill));
+        .run(id, JSON.stringify(snapshot));
       return {
         content: [
           { type: "text", text: "The audit draft is open for the operator." },
         ],
-        structuredContent: { id, ...prefill },
+        structuredContent: { id, ...snapshot },
       };
     },
   );

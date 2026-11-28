@@ -43,11 +43,11 @@ In **Dynamic**, ask “Show cooling-air and product surface temperature. Render 
 
 ## MCP Apps — external audit report
 
-The [Audit Trail application](apps/audit-trail/) owns the report form, MCP tools and SQLite database. Its server is in [audit-service.ts](apps/audit-trail/src/audit-service.ts) and its embedded view is in [incident-report.html](apps/audit-trail/ui/incident-report.html). Incident Management connects to it over MCP and exposes the facility readings Audit Trail uses to prefill a report.
+The [Audit Trail application](apps/audit-trail/) owns the report form, MCP tools and SQLite database. Its server is in [audit-service.ts](apps/audit-trail/src/audit-service.ts) and its embedded view is in [incident-report.html](apps/audit-trail/ui/incident-report.html). The Incident Management agent reads the facility evidence and sends the snapshot to Audit Trail over MCP.
 
 With `pnpm dev` running, start Audit Trail from the repository root with `pnpm dev:audit` in a second terminal. This builds the Audit Trail package and its shared contracts, then starts the service on port 3108. Docker Compose starts it from `apps/audit-trail/Dockerfile`.
 
-Ask “Open an audit report for the cooling tunnel incident.” The tool fetches a facility snapshot and prefills the incident reference, timestamps and sensor readings. Enter the intervention time and what you did, optionally add what you observed, then select **Submit audit report**.
+Ask “Open an audit report for the cooling tunnel incident.” The agent calls `read_incident_audit_snapshot`, then passes that result to `open_incident_audit` to create the draft and prefill the form. Enter the intervention time and what you did, optionally add what you observed, then select **Submit audit report**. The form calls `submit_incident_audit` through the host using the draft ID and your entries.
 
 ## Open-Ended Generative UI — incident replay
 

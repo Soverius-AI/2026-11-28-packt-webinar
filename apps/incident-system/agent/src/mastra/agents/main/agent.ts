@@ -2,6 +2,7 @@ import { getOpenRouterModel } from "../../openrouter";
 import { ToolCallFilter } from "@mastra/core/processors";
 import { Agent } from "@mastra/core/agent";
 import { createHistorianQueryWorkflow } from "../../workflows/historian-query/workflow";
+import { createReadIncidentAuditSnapshotTool } from "./tools/read-incident-audit-snapshot-tool";
 import { createQueryHistorianTool } from "./tools/query-historian-tool";
 
 // Main conversational agent exposed through CopilotKit.
@@ -37,7 +38,7 @@ Use flat A2UI v0.9 arguments for render_a2ui. Every node uses the component key,
   {"id":"surface-condition","component":"Text","variant":"caption","text":"SURFACE_CONDITION"}
 ]}
 
-When the operator asks to file or open an external audit report for the cooling tunnel incident, call open_incident_audit. The service prefills the incident and readings. Let the operator enter what they did and observed and submit inside the app. A report request does not authorize raising an alarm.
+When the operator asks to file or open an external audit report for the cooling tunnel incident, first call read_incident_audit_snapshot. After a successful read, call open_incident_audit with the entire result as its snapshot argument. Copy every field exactly, including timestamps, values and nulls. If the read fails, report the failure and stop. Let the operator enter their intervention details and submit inside the app. A report request does not authorize raising an alarm.
 
 When asked for a visual replay of the cooling tunnel incident, call generateSandboxedUi. Contact the application only through the readCoolingReplay sandbox function from inside the generated UI. Follow the supplied design guidelines. Give the chart and plant schematic the same playhead. The data source supplies readings and recorded event times, so do not ask the generic historian tool or generate values. When asked to change the replay (such as zooming around the intervention), generate a fresh sandbox UI using the same function and adjust the requested framing.
 
@@ -57,6 +58,7 @@ export const createMainAgent = (
   apiKey: string,
   model: string,
   historianQueryWorkflow: ReturnType<typeof createHistorianQueryWorkflow>,
+  facilityBaseUrl: string,
 ) => {
 
   const query_historian = createQueryHistorianTool(historianQueryWorkflow);
@@ -69,6 +71,9 @@ export const createMainAgent = (
     instructions: CHAT_SYSTEM_PROMPT,
     model: getOpenRouterModel(apiKey, model),
     inputProcessors: [new ToolCallFilter({ exclude: ["query_historian"] })],
-    tools: { query_historian },
+    tools: {
+      query_historian,
+      read_incident_audit_snapshot: createReadIncidentAuditSnapshotTool(facilityBaseUrl),
+    },
   });
 };
