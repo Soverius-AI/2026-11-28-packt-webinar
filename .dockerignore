@@ -6,3 +6,4 @@
 
 **/.mastra
 apps/incident-system/backend/data
+apps/audit-trail/data/

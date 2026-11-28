@@ -12,3 +12,4 @@ coverage/
 .venv/
 apps/incident-system/backend/**/data/
 apps/incident-system/agent/**/data/
+apps/audit-trail/data/

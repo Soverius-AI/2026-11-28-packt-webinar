@@ -5,6 +5,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/incident-system/frontend/package.json apps/incident-system/frontend/package.json
 COPY apps/incident-system/backend/package.json apps/incident-system/backend/package.json
 COPY apps/incident-system/agent/package.json apps/incident-system/agent/package.json
+COPY apps/audit-trail/package.json apps/audit-trail/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./

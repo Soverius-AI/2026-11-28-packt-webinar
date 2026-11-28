@@ -1,5 +1,6 @@
 packages:
   - apps/incident-system/*
+  - apps/audit-trail
   - packages/*
 
 allowBuilds:
