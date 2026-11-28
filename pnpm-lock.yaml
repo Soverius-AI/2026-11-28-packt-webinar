@@ -91,6 +91,9 @@ importers:
       '@packt-workshop/contracts':
         specifier: workspace:*
         version: link:../../../packages/contracts
+      openai:
+        specifier: 7.65.0
+        version: 7.65.0(google-auth-library@10.9.1(supports-color@7.2.0))(undici@7.29.0)(ws@8.21.3)(zod@4.4.3)
       rxjs:
         specifier: 7.8.1
         version: 7.8.1
