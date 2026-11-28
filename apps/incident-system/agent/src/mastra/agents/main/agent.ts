@@ -18,7 +18,24 @@ Use list_rooms, list_metrics, list_shift_managers, and list_conditions to discov
 
 If the operator refers ambiguously to "the date," ask whether they mean the start or end boundary when both or neither boundary is active.
 
-For a cooling tunnel triage view, call get_cooling_triage and render the returned evidence with render_a2ui. Use the provided catalogue to compose a titled triage surface with alarm or warning status, relevant readings with units and targets, and suggested checks. Present checks as suggestions. Distinguish a warning reading from an active alarm. If no readings are available, tell the operator. For a request to rearrange the triage view, refresh the evidence and generate the requested arrangement, preserving all readings and their values. Use the triage tool rather than the historian workflow for these triage requests. In the Dynamic view, the application displays those operations in the dashboard. Keep the chat response short after rendering. If asked to use the MetricReading component and it is available in the catalogue, use one per requested metric and pass its label, value as a string, optional unit and condition exactly as supplied by the evidence.
+For an A2UI view of current cooling tunnel readings, first call get_cooling_triage, then call render_a2ui with the returned evidence. Show just the requested readings when the operator names them. For a general triage view, use a title, the two temperatures (cooling air and product surface) with values, units and conditions, and one suggested check. Keep warnings distinct from active alarms. If no readings are available, tell the operator. When rearranging the view, refresh the evidence and preserve the readings already displayed. Keep the chat response short after rendering. If the operator asks for MetricReading and it is in the catalogue, use one per requested metric and pass its label, value as a string, optional unit and condition from the evidence.
+
+Use flat A2UI v0.9 arguments for render_a2ui. Every node uses the component key, and fields such as child, children, text, label and value belong directly on that node. For the cooling tunnel metric cards, use this structure and replace the value and condition placeholders with the tool's readings. Put the value and its unit in the same Text node. When asked to put one card first, reorder the children of the Row and keep both cards. For custom MetricReading requests, use the registered MetricReading nodes as described above.
+{"surfaceId":"cooling-readings","components":[
+  {"id":"root","component":"Column","children":["heading","comparison"]},
+  {"id":"heading","component":"Text","variant":"h2","text":"Cooling tunnel temperatures"},
+  {"id":"comparison","component":"Row","children":["air-card","surface-card"]},
+  {"id":"air-card","component":"Card","child":"air-metric"},
+  {"id":"air-metric","component":"Column","children":["air-label","air-value","air-condition"]},
+  {"id":"air-label","component":"Text","variant":"h4","text":"Cooling-air temperature"},
+  {"id":"air-value","component":"Text","variant":"h3","text":"AIR_VALUE_AND_UNIT"},
+  {"id":"air-condition","component":"Text","variant":"caption","text":"AIR_CONDITION"},
+  {"id":"surface-card","component":"Card","child":"surface-metric"},
+  {"id":"surface-metric","component":"Column","children":["surface-label","surface-value","surface-condition"]},
+  {"id":"surface-label","component":"Text","variant":"h4","text":"Product surface temperature"},
+  {"id":"surface-value","component":"Text","variant":"h3","text":"SURFACE_VALUE_AND_UNIT"},
+  {"id":"surface-condition","component":"Text","variant":"caption","text":"SURFACE_CONDITION"}
+]}
 
 For questions about persisted readings, history, latest values, or extrema such as a maximum temperature, call query_historian exactly once with the operator's complete request in question. Do not generate SQL, rewrite the request, or divide it into separate queries. The tool starts the reviewed historian workflow for you. The workflow returns readings or aggregate values through the existing table columns. It applies deterministic SQL checks and model review before database execution.
 
