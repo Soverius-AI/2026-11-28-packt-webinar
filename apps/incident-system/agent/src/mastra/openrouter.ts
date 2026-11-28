@@ -1,6 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 
-export const DEFAULT_OPENROUTER_MODEL = "google/gemma-4-26b-a4b-it";
+export const DEFAULT_OPENROUTER_MODEL = "google/gemini-3.8-flash";
 
 export function getOpenRouterModel(
   apiKey: string | undefined,
